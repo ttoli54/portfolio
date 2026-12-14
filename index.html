@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>나의 포트폴리오</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+
+  <header>
+    <nav>
+      <a href="#home">나의 포트폴리오</a>
+
+      <button class="menu-toggle" type="button">
+        메뉴
+      </button>
+
+      <ul class="nav-menu">
+        <li><a href="#home">홈</a></li>
+        <li><a href="#about">소개</a></li>
+        <li><a href="#skills">기술</a></li>
+        <li><a href="#projects">프로젝트</a></li>
+        <li><a href="#contact">연락하기</a></li>
+      </ul>
+
+      <button class="theme-toggle" type="button">
+        다크 모드
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home">
+      <h1>안녕하세요</h1>
+      <p>저를 소개하는 웹페이지입니다.</p>
+      <a href="#about">더 알아보기</a>
+    </section>
+
+    <section id="about">
+      <h2>About Me</h2>
+      <p>여기에 자기소개를 작성합니다.</p>
+    </section>
+
+    <section id="skills">
+      <h2>Skills</h2>
+      <p>여기에 배우고 있는 기술을 작성합니다.</p>
+    </section>
+
+    <section id="projects">
+        <h2>My Projects</h2>
+        <div id="project-list">프로젝트를 불러오는 중...</div>
+    </section>
+
+    <section id="contact">
+  <h2>Contact</h2>
+
+  <form id="contact-form">
+    <label for="name">이름</label>
+    <input id="name" type="text" placeholder="이름을 입력하세요">
+    <p class="error-message" id="name-error"></p>
+
+    <label for="email">이메일</label>
+    <input id="email" type="email" placeholder="이메일을 입력하세요">
+    <p class="error-message" id="email-error"></p>
+
+    <label for="message">메시지</label>
+    <textarea id="message" placeholder="메시지를 입력하세요"></textarea>
+    <p class="error-message" id="message-error"></p>
+
+    <button type="submit">보내기</button>
+
+    <p class="success-message" id="form-success"></p>
+  </form>
+</section>
+  </main>
+
+  <footer>
+    <p>© 2026 나의 포트폴리오</p>
+  </footer>
+
+</body>
+</html>
