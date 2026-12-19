@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+  <title id="title">카페에서 공부하는 순정만화풍 학습용 캐릭터</title>
+  <desc id="desc">긴 웨이브 머리와 큰 눈, 둥근 얼굴, 은은한 미소를 가진 학습용 캐릭터</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e5e3"/><stop offset="1" stop-color="#e7d9f0"/></linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34232b"/><stop offset="1" stop-color="#86506a"/></linearGradient>
+  </defs>
+  <rect width="640" height="640" rx="54" fill="url(#bg)"/>
+  <rect x="54" y="54" width="532" height="365" rx="32" fill="#fffaf7" opacity=".86"/>
+  <path d="M86 116h468M86 260h468M200 72v316M424 72v316" stroke="#e8cfd2" stroke-width="8" opacity=".55"/>
+  <circle cx="112" cy="126" r="38" fill="#b5c9a4" opacity=".8"/><path d="M110 155c-28 56-30 112 4 166" fill="none" stroke="#78966c" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="320" cy="296" rx="214" ry="230" fill="url(#hair)"/>
+  <path d="M134 285c-8-121 67-220 188-220 128 0 192 102 183 229-6 91-36 166-106 209H242c-69-43-99-118-108-218Z" fill="url(#hair)"/>
+  <path d="M169 207c12-88 68-145 149-145 88 0 143 65 151 151-55-43-144-57-300-6Z" fill="#2d2028"/>
+  <path d="M176 213c-36 28-52 89-35 189 9 54 34 95 67 119-18-84-8-148 28-201Z" fill="#4c2c3b"/>
+  <path d="M464 213c36 28 52 89 35 189-9 54-34 95-67 119 18-84 8-148-28-201Z" fill="#4c2c3b"/>
+  <ellipse cx="320" cy="260" rx="133" ry="151" fill="#f5c1a3"/>
+  <path d="M190 235c-7-80 34-152 130-152 91 0 135 69 130 151-33-30-69-48-113-59-51 23-97 35-147 60Z" fill="#3a2630"/>
+  <path d="M215 258c18-14 39-14 59 0M366 258c20-14 41-14 59 0" fill="none" stroke="#613746" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="252" cy="281" rx="29" ry="36" fill="#fff"/><ellipse cx="388" cy="281" rx="29" ry="36" fill="#fff"/>
+  <circle cx="257" cy="286" r="15" fill="#33232b"/><circle cx="383" cy="286" r="15" fill="#33232b"/><circle cx="262" cy="280" r="5" fill="#fff"/><circle cx="388" cy="280" r="5" fill="#fff"/>
+  <path d="M319 288c-8 25-8 34 7 40" fill="none" stroke="#c57e68" stroke-width="7" stroke-linecap="round"/>
+  <path d="M287 354c20 18 47 18 67 0" fill="none" stroke="#a84f62" stroke-width="8" stroke-linecap="round"/>
+  <path d="M210 535c18-111 60-157 110-157s92 46 110 157" fill="#c47792"/>
+  <path d="M251 416c18 22 39 34 69 34s51-12 69-34" fill="none" stroke="#f6cdd3" stroke-width="12"/>
+  <path d="M280 449v88M360 449v88" stroke="#914e6b" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+  <path d="M124 548h392v48H124z" fill="#815f67" opacity=".72"/>
+  <path d="M427 495h86v40h-86z" fill="#f4f0e7"/><path d="M439 535h62" stroke="#c99579" stroke-width="8"/>
+  <path d="M460 474c-6-23 19-32 27-13 11-18 34-4 26 14" fill="none" stroke="#8a6b83" stroke-width="7" stroke-linecap="round"/>
+  <rect x="72" y="478" width="126" height="66" rx="18" fill="#fffaf7" opacity=".92"/><text x="96" y="520" fill="#a95b7c" font-size="24" font-family="Arial, sans-serif" font-weight="700">LEARN</text>
+</svg>
