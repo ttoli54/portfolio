@@ -41,6 +41,9 @@ portfolio/
 │   └── main.js
 ├── images/
 │   └── learning-avatar.svg
+├── screenshots/
+│   ├── desktop-dark.png
+│   └── mobile-dark.png
 └── README.md
 ~~~
 
@@ -73,6 +76,16 @@ HTML에는 동작을 직접 쓰지 않고 addEventListener로 JavaScript에서 �
 - [x] GitHub API 프로젝트 목록 확인
 - [x] 폼 빈 값·이메일 형식 검증 확인
 - [x] GitHub Pages 배포 확인
+
+## 스크린샷
+
+### 데스크톱 · 다크 모드
+
+![데스크톱 다크 모드](screenshots/desktop-dark.png)
+
+### 모바일 · 다크 모드
+
+![모바일 다크 모드](screenshots/mobile-dark.png)
 
 ## 배운 점
 
