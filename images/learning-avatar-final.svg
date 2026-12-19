@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+  <title id="title">카페에서 배우는 김은주의 아바타</title>
+  <desc id="desc">긴 갈색 웨이브 머리와 자연스러운 미소를 가진 따뜻한 학습용 캐릭터</desc>
+  <defs>
+    <linearGradient id="room" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7f0"/><stop offset="1" stop-color="#ead9d4"/></linearGradient>
+    <linearGradient id="brownHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#392525"/><stop offset=".56" stop-color="#6d4038"/><stop offset="1" stop-color="#a46b5b"/></linearGradient>
+    <linearGradient id="knit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#efc5bd"/><stop offset="1" stop-color="#bd7d89"/></linearGradient>
+  </defs>
+
+  <rect width="640" height="640" rx="54" fill="url(#room)"/>
+  <rect x="58" y="54" width="524" height="360" rx="30" fill="#fffdfa" opacity=".9"/>
+  <path d="M89 135h462M89 260h462M202 74v314M421 74v314" fill="none" stroke="#ecd8d1" stroke-width="7" opacity=".55"/>
+
+  <!-- green plants -->
+  <path d="M104 333c-18-68-13-124 14-172" fill="none" stroke="#6d9869" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="89" cy="211" rx="29" ry="13" fill="#84aa77" transform="rotate(-30 89 211)"/>
+  <ellipse cx="129" cy="256" rx="29" ry="13" fill="#a3c285" transform="rotate(30 129 256)"/>
+  <ellipse cx="91" cy="298" rx="30" ry="13" fill="#72a169" transform="rotate(-24 91 298)"/>
+  <path d="M528 467c-15-58-10-108 19-151" fill="none" stroke="#648e63" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="510" cy="359" rx="30" ry="13" fill="#98bb7e" transform="rotate(-28 510 359)"/>
+  <ellipse cx="556" cy="326" rx="30" ry="13" fill="#78a76d" transform="rotate(26 556 326)"/>
+  <ellipse cx="517" cy="416" rx="30" ry="13" fill="#a7c786" transform="rotate(27 517 416)"/>
+
+  <!-- smooth back hair -->
+  <path d="M320 61C190 61 115 158 133 318c12 108 46 190 116 242 23 17 43 27 60 31-17-66-8-125 25-171-70-43-103-110-91-190 11-75 39-119 77-129 38 10 66 54 77 129 12 80-21 147-91 190 33 46 42 105 25 171 17-4 37-14 60-31 70-52 104-134 116-242C525 158 450 61 320 61Z" fill="url(#brownHair)"/>
+
+  <!-- shoulders -->
+  <path d="M194 558c20-111 67-167 126-167s106 56 126 167Z" fill="url(#knit)"/>
+  <path d="M249 414c19 25 43 38 71 38s52-13 71-38" fill="none" stroke="#f9e1db" stroke-width="13"/>
+  <path d="M279 451v91M361 451v91" stroke="#9b5b6d" stroke-width="7" opacity=".48" stroke-linecap="round"/>
+
+  <!-- face -->
+  <path d="M194 228C194 133 246 77 320 77s126 56 126 151c0 117-51 190-126 190s-126-73-126-190Z" fill="#f3c2a4"/>
+
+  <!-- parted hair and two long front waves -->
+  <path d="M194 231C194 133 246 77 320 77s126 56 126 151c-30-39-71-61-126-61s-96 22-126 64Z" fill="#442a29"/>
+  <path d="M198 211c-25 47-28 101-14 156 12 45 33 79 65 104-19-65-12-126 18-177-30-23-53-51-69-83Z" fill="#75463e"/>
+  <path d="M442 211c25 47 28 101 14 156-12 45-33 79-65 104 19-65 12-126-18-177 30-23 53-51 69-83Z" fill="#8e584c"/>
+  <path d="M210 174c-18 42-22 82-12 118M430 174c18 42 22 82 12 118" fill="none" stroke="#b87867" stroke-width="9" opacity=".58" stroke-linecap="round"/>
+
+  <!-- clean eyes -->
+  <path d="M222 274c17-18 40-18 58-2-17 19-41 19-58 2Z" fill="#fffaf6"/>
+  <path d="M360 272c18-16 41-16 58 2-17 17-41 17-58-2Z" fill="#fffaf6"/>
+  <ellipse cx="254" cy="273" rx="10" ry="15" fill="#3c2928"/>
+  <ellipse cx="386" cy="271" rx="10" ry="15" fill="#3c2928"/>
+  <circle cx="257" cy="269" r="4" fill="#fff"/><circle cx="389" cy="267" r="4" fill="#fff"/>
+  <path d="M220 247c17-10 37-11 54-3M366 244c17-8 37-7 54 3" fill="none" stroke="#5b3632" stroke-width="8" stroke-linecap="round"/>
+  <path d="M320 280c-7 23-7 33 7 39" fill="none" stroke="#c27d68" stroke-width="7" stroke-linecap="round"/>
+  <path d="M287 350c20 14 46 14 66 0 0 9-12 16-33 16s-33-7-33-16Z" fill="#b35e68"/>
+
+  <!-- cafe table and cup -->
+  <path d="M124 552h392v45H124Z" fill="#84666a" opacity=".76"/>
+  <path d="M431 500h83v37h-83Z" fill="#f6f0e7"/>
+  <path d="M443 537h59" stroke="#c99579" stroke-width="8"/>
+</svg>
