@@ -102,7 +102,7 @@ contactForm.addEventListener('submit', (event) => {
   contactForm.reset();
 });
 
-const projectCard = (name, description, language, stars, url) => `
+const projectCard = ({ name, description, language, stars, url }) => `
   <article>
     <h3>${name}</h3>
     <p>${description}</p>
@@ -115,14 +115,13 @@ const projectCard = (name, description, language, stars, url) => `
 const renderProjects = (repos) => {
   projectList.innerHTML = repos
     .slice(0, 6)
-    .map(({ name, description, language, stargazers_count: stars, html_url: url }) =>
-      projectCard(name, description || '설명 없음', language || '정보 없음', stars, url)
-        .replace('${name}', name)
-        .replace('${description}', description || '설명 없음')
-        .replace('${language}', language || '정보 없음')
-        .replace('${stars}', stars)
-        .replace('${url}', url)
-    )
+    .map(({ name, description, language, stargazers_count: stars, html_url: url }) => projectCard({
+      name,
+      description: description || '프로젝트 설명이 아직 작성되지 않았습니다.',
+      language: language || '정보 없음',
+      stars,
+      url
+    }))
     .join('');
 };
 
