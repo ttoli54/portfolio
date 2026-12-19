@@ -160,8 +160,8 @@ header { background: color-mix(in srgb, var(--light-color) 88%, transparent); ba
 nav { max-width: 1180px; }
 .logo { color: var(--dark-color); letter-spacing: -.02em; }
 .logo span { color: var(--main-color); }
-.hero { position: relative; min-height: 720px; padding-top: 115px; padding-bottom: 65px; }
-.hero::before { content: ""; position: absolute; z-index: -1; top: 40px; right: -16%; width: 55%; height: 75%; border-radius: 50%; background: radial-gradient(circle, rgba(207,111,131,.18), rgba(138,112,177,0) 68%); pointer-events: none; }
+.hero { position: relative; min-height: 720px; padding-top: 115px; padding-bottom: 65px; overflow: hidden; }
+.hero::before { content: ""; position: absolute; z-index: -1; top: 40px; right: 0; width: 55%; height: 75%; border-radius: 50%; background: radial-gradient(circle, rgba(207,111,131,.18), rgba(138,112,177,0) 68%); pointer-events: none; }
 .hero-layout { display: grid; align-items: center; gap: 48px; }
 .hero-copy { max-width: 700px; }
 h1, h2, h3 { letter-spacing: -.045em; }
