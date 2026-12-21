@@ -1,10 +1,12 @@
 :root {
+  /* Typography and spacing */
   --font-body: "Pretendard", "Noto Sans KR", Arial, sans-serif;
   --space-xs: 8px;
   --space-sm: 12px;
   --space-md: 20px;
   --space-lg: 32px;
   --space-xl: 64px;
+  /* Colors and surfaces */
   --main-color: #cf6f83;
   --main-dark: #a94e67;
   --accent-color: #8a70b1;

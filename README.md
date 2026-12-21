@@ -53,21 +53,30 @@ portfolio/
 └── README.md
 ~~~
 
+파일별 책임은 `index.html`이 콘텐츠 구조, `css/style.css`가 시각 스타일과 반응형 레이아웃, `js/main.js`가 이벤트·상태·API·DOM 업데이트를 담당하도록 나누었습니다.
+
 ## 구현 설명
 
 ### HTML
 
-header, nav, main, section, article, footer를 사용해 콘텐츠의 의미와 구조를 분리했습니다. 각 태그는 시각적 모양보다 콘텐츠의 역할과 접근성을 기준으로 선택했으며, 스크린 리더가 페이지 구조를 이해할 수 있도록 했습니다. 폼의 모든 입력 요소는 label의 for와 입력 요소의 id를 연결했습니다.
+header, nav, main, section, article, footer를 사용해 콘텐츠의 의미와 구조를 분리했습니다. `header`는 사이트 상단과 메뉴, `nav`는 이동 링크, `main`은 핵심 콘텐츠, `section`은 Hero·About·Skills 같은 주제별 영역, `article`은 기술·프로젝트처럼 독립적으로 읽을 수 있는 카드, `footer`는 저작권과 링크를 담당합니다. 각 태그는 시각적 모양보다 콘텐츠의 역할과 접근성을 기준으로 선택했으며, 폼의 모든 입력 요소는 label의 for와 입력 요소의 id를 연결했습니다.
 
 ### CSS
 
-:root의 CSS 변수로 색상, 간격, 그림자, 둥근 모서리 같은 공통 값을 재사용하고, [data-theme="dark"]에서 다크 모드 값을 재정의했습니다. 네비게이션은 한 방향 정렬이 적합해 Flexbox를 사용했고, 프로젝트 카드는 행과 열을 함께 반응형으로 배치해야 해 repeat(auto-fit, minmax(...)) Grid를 사용했습니다. 모바일을 기본으로 작성한 뒤 768px에서 소개·문의 영역을 2열로 확장하고, 1024px에서 Hero와 기술 카드를 데스크톱 구조로 확장했습니다. 기본 CSS가 작고 단순해 모바일에서 먼저 빠르게 렌더링되고, 큰 화면에서 필요한 스타일만 추가되는 방식입니다.
+:root의 CSS 변수를 색상·타이포·간격 그룹으로 나누어 관리하고, [data-theme="dark"]에서 색상 변수만 재정의했습니다. 네비게이션은 한 방향 정렬이 적합해 Flexbox를 사용했고, 프로젝트 카드는 행과 열을 함께 반응형으로 배치해야 해 repeat(auto-fit, minmax(...)) Grid를 사용했습니다. 모바일을 기본으로 작성한 뒤 768px에서 소개·기술·문의 영역을 2열로 확장하고, 1024px에서 Hero와 기술 카드를 데스크톱 구조로 확장했습니다. 작은 화면에서 먼저 필요한 CSS만 적용하므로 초기 렌더링 부담을 줄이고, 큰 화면에서는 필요한 레이아웃만 점진적으로 추가할 수 있습니다.
 
 ### JavaScript
 
-HTML에는 동작을 직접 쓰지 않고 addEventListener로 JavaScript에서 이벤트를 관리했습니다. 메뉴·테마처럼 단일 요소는 직접 연결하고, 언어 필터처럼 버튼이 동적으로 늘어나는 영역은 부모인 `projectFilters`에서 클릭을 한 번만 받는 이벤트 위임을 사용했습니다. 공통 부모에서 `event.target.closest('[data-language]')`를 확인하므로 버튼마다 리스너를 반복해서 만들 필요가 없습니다.
+HTML에는 동작을 직접 쓰지 않고 addEventListener로 JavaScript에서 이벤트를 관리했습니다. 메뉴·테마·제출 버튼처럼 요소가 고정된 기능은 해당 요소에 직접 연결하고, 언어 필터처럼 버튼이 동적으로 늘어나는 영역은 부모인 `projectFilters`에서 클릭을 한 번만 받는 이벤트 위임을 사용했습니다. 공통 부모에서 `event.target.closest('[data-language]')`를 확인하므로 버튼마다 리스너를 반복해서 만들 필요가 없습니다.
 
 화면 상태는 `STATE` 객체의 `theme`, `repositories`, `selectedLanguage`, `typing`으로 중앙화했습니다. 사용자 이벤트가 `STATE`를 변경하면 `applyTheme`, `renderProjects`, `renderLanguageFilters`가 관련 DOM을 다시 그립니다. 이 구조로 현재 선택 언어와 API 데이터가 어디에 저장되고 언제 화면에 반영되는지 추적할 수 있습니다. querySelector, classList.toggle, textContent, innerHTML, map, filter, 구조분해 할당을 사용했습니다.
+
+| 상태 필드 | 바뀌는 화면 | 담당 렌더 함수 |
+| --- | --- | --- |
+| `theme` | 전체 색상과 테마 버튼 문구 | `applyTheme()` |
+| `repositories` | 프로젝트 카드와 언어 필터 | `renderProjects()`, `renderLanguageFilters()` |
+| `selectedLanguage` | 선택 언어에 맞는 카드 목록 | `renderProjects()` |
+| `typing` | Hero의 타이핑 문구 | `typeHeroPhrase()` |
 
 ### 상태 흐름 예시
 
@@ -79,11 +88,13 @@ HTML에는 동작을 직접 쓰지 않고 addEventListener로 JavaScript에서 �
 6. 언어 필터 클릭 → 이벤트 위임으로 선택 언어 상태 변경 → `filter()` 결과만 카드 재렌더링
 7. 시스템 테마 감지 → 초기 테마 상태 결정 → 라이트/다크 CSS 변수 적용
 
+다크 모드는 저장된 테마를 먼저 확인하고, 저장값이 없을 때만 시스템 설정을 사용합니다. 스크롤 애니메이션은 `.reveal` 클래스를 가진 Hero·About·Skills·성장 과정·Projects·Contact 섹션에 적용되며, 화면에 20% 이상 들어오면 한 번만 나타납니다. GitHub API 오류는 403(요청 한도), 404(사용자 주소), 500(서버 문제), 기타 HTTP 오류, 네트워크 오류로 나누어 안내합니다. 폼은 입력 중뿐 아니라 필드에서 벗어나는 `blur` 시점에도 해당 필드를 검증합니다.
+
 ## 선택 과제 구현 메모
 
-- 언어별 필터: GitHub API 응답의 `language` 값을 모아 버튼을 만들고, 선택한 언어와 일치하는 저장소만 `filter()`로 골라 카드를 다시 렌더링합니다.
+- 언어별 필터: GitHub API 응답의 `language` 값을 모아 버튼을 만들고, 선택한 언어와 일치하는 저장소만 `filter()`로 고릅니다. 이후 `map()`이 각 저장소 객체를 카드 HTML로 변환하고 `projectCard()`가 카드 구조를 생성합니다.
 - 타이핑 효과: `setTimeout()`으로 Hero 문구를 한 글자씩 입력·삭제하며 세 문구를 순환합니다.
-- 시스템 다크 모드: 저장된 수동 테마가 없으면 `matchMedia('(prefers-color-scheme: dark)')`를 사용합니다. 사용자가 버튼으로 테마를 선택하면 LocalStorage 값이 시스템 설정보다 우선합니다.
+- 시스템 다크 모드: 저장된 수동 테마가 없으면 `matchMedia('(prefers-color-scheme: dark)')`를 사용합니다. 사용자가 버튼으로 테마를 선택하면 LocalStorage 값이 시스템 설정보다 우선합니다. 즉, `저장값 확인 → 시스템 설정 확인 → 테마 적용` 순서입니다.
 - 실제 폼 전송: `contact-form`의 `data-form-endpoint`에 Formspree에서 발급한 주소를 연결하고, `fetch()`와 `FormData`로 문의 내용을 전송합니다.
 
 ## 테스트 체크리스트
@@ -94,6 +105,7 @@ HTML에는 동작을 직접 쓰지 않고 addEventListener로 JavaScript에서 �
 - [x] GitHub API 프로젝트 목록 및 오류 재시도 구조 확인
 - [x] GitHub HTTP 오류와 네트워크 오류 메시지 구분
 - [x] 입력 중 필드별 재검증 확인
+- [x] 필드 이탈(`blur`) 시점 검증 확인
 - [x] 이벤트 위임과 STATE 객체 구조 확인
 - [x] 폼 빈 값·이메일 형식 검증 확인
 - [x] Formspree endpoint 연결

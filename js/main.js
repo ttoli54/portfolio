@@ -157,6 +157,14 @@ contactForm.addEventListener('input', (event) => {
   formSuccess.classList.remove('form-status-error');
 });
 
+contactForm.querySelectorAll('input, textarea').forEach((field) => {
+  field.addEventListener('blur', () => {
+    if (fieldValidators[field.id]) {
+      validateField(field.id);
+    }
+  });
+});
+
 contactForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   formSuccess.textContent = '';
@@ -247,6 +255,20 @@ const renderProjects = () => {
     .join('');
 };
 
+const getProjectErrorMessage = (error) => {
+  if (!error.message.startsWith('GitHub API 오류')) {
+    return '프로젝트를 불러올 수 없습니다. 네트워크 상태를 확인하고 다시 시도해주세요.';
+  }
+
+  const status = error.message.split(': ').pop();
+  const messages = {
+    403: 'GitHub API 요청 한도에 도달했습니다. 잠시 후 다시 시도해주세요.',
+    404: 'GitHub 사용자 또는 저장소 주소를 확인해주세요.',
+    500: 'GitHub 서버에 일시적인 문제가 있습니다. 잠시 후 다시 시도해주세요.'
+  };
+  return messages[status] || `프로젝트를 불러올 수 없습니다. GitHub API 오류(${status})입니다.`;
+};
+
 projectFilters.addEventListener('click', (event) => {
   const button = event.target.closest('[data-language]');
   if (!button) {
@@ -284,9 +306,7 @@ const loadProjects = async () => {
     renderLanguageFilters(STATE.repositories);
     renderProjects();
   } catch (error) {
-    projectStatus.textContent = error.message.startsWith('GitHub API 오류')
-      ? `프로젝트를 불러올 수 없습니다. ${error.message}`
-      : '프로젝트를 불러올 수 없습니다. 네트워크 상태를 확인하고 다시 시도해주세요.';
+    projectStatus.textContent = getProjectErrorMessage(error);
     retryButton.hidden = false;
     console.error(error);
   }
