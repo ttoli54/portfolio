@@ -219,15 +219,15 @@ h1 span, h2 span { color: var(--main-color); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 28px; color: var(--dark-color); font-weight: 800; }
 .contact-links a { border-bottom: 1px solid var(--main-color); padding-bottom: 4px; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 32px max(20px, calc((100% - 1180px) / 2)); }
-@media (min-width: 700px) {
+@media (min-width: 768px) {
   .about-layout { grid-template-columns: 360px minmax(0, 1fr); }
   .skill-grid { grid-template-columns: repeat(2, 1fr); }
   .split-heading { grid-template-columns: 1fr 1fr; }
   .journey-grid { grid-template-columns: repeat(3, 1fr); }
   .contact-layout { grid-template-columns: .9fr 1.1fr; }
 }
-@media (min-width: 1050px) { .hero-layout { grid-template-columns: minmax(0, 1fr) 360px; } .skill-grid { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 699px) { .hero-panel { justify-self: stretch; transform: none; } footer { flex-direction: column; text-align: center; } }
+@media (min-width: 1024px) { .hero-layout { grid-template-columns: minmax(0, 1fr) 360px; } .skill-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 767px) { .hero-panel { justify-self: stretch; transform: none; } footer { flex-direction: column; text-align: center; } }
 
 /* bonus missions */
 .typing-cursor { display: inline-block; margin-left: 3px; color: var(--main-color); animation: typing-blink 1s steps(1, end) infinite; }

@@ -21,8 +21,17 @@ const projectStatus = document.querySelector('#project-status');
 const projectFilters = document.querySelector('#project-filters');
 const retryButton = document.querySelector('#retry-button');
 const githubUsername = 'ttoli54';
-let allRepositories = [];
-let selectedLanguage = 'all';
+
+const STATE = {
+  theme: 'light',
+  repositories: [],
+  selectedLanguage: 'all',
+  typing: {
+    phraseIndex: 0,
+    characterIndex: 0,
+    isDeleting: false
+  }
+};
 
 const closeMobileMenu = () => {
   navMenu.classList.remove('active');
@@ -44,6 +53,7 @@ navLinks.forEach((link) => {
 });
 
 const applyTheme = (theme) => {
+  STATE.theme = theme;
   if (theme === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
   } else {
@@ -77,9 +87,6 @@ if (typeof systemTheme.addEventListener === 'function') {
 }
 
 const typingPhrases = ['작동하는 웹', '배움의 기록', '작은 실험'];
-let phraseIndex = 0;
-let characterIndex = 0;
-let isDeleting = false;
 const typingDuration = 60_000;
 const typingStartedAt = performance.now();
 
@@ -89,22 +96,22 @@ const typeHeroPhrase = () => {
     return;
   }
 
-  const phrase = typingPhrases[phraseIndex];
+  const phrase = typingPhrases[STATE.typing.phraseIndex];
   if (performance.now() - typingStartedAt >= typingDuration) {
     typingText.textContent = phrase;
     return;
   }
 
-  characterIndex += isDeleting ? -1 : 1;
-  typingText.textContent = phrase.slice(0, characterIndex);
+  STATE.typing.characterIndex += STATE.typing.isDeleting ? -1 : 1;
+  typingText.textContent = phrase.slice(0, STATE.typing.characterIndex);
 
-  let delay = isDeleting ? 160 : 220;
-  if (!isDeleting && characterIndex === phrase.length) {
+  let delay = STATE.typing.isDeleting ? 160 : 220;
+  if (!STATE.typing.isDeleting && STATE.typing.characterIndex === phrase.length) {
     delay = 4000;
-    isDeleting = true;
-  } else if (isDeleting && characterIndex === 0) {
-    isDeleting = false;
-    phraseIndex = (phraseIndex + 1) % typingPhrases.length;
+    STATE.typing.isDeleting = true;
+  } else if (STATE.typing.isDeleting && STATE.typing.characterIndex === 0) {
+    STATE.typing.isDeleting = false;
+    STATE.typing.phraseIndex = (STATE.typing.phraseIndex + 1) % typingPhrases.length;
     delay = 900;
   }
   window.setTimeout(typeHeroPhrase, delay);
@@ -116,33 +123,26 @@ const setError = (element, message) => {
   element.textContent = message;
 };
 
-const validateForm = () => {
-  let isValid = true;
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  setError(nameError, '');
-  setError(emailError, '');
-  setError(messageError, '');
-
-  if (nameInput.value.trim() === '') {
-    setError(nameError, '이름을 입력해주세요.');
-    isValid = false;
-  }
-  if (!emailPattern.test(emailInput.value.trim())) {
-    setError(emailError, '올바른 이메일을 입력해주세요.');
-    isValid = false;
-  }
-  if (messageInput.value.trim() === '') {
-    setError(messageError, '메시지를 입력해주세요.');
-    isValid = false;
-  }
-  return isValid;
+const fieldValidators = {
+  name: () => nameInput.value.trim() === '' ? '이름을 입력해주세요.' : '',
+  email: () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim()) ? '' : '올바른 이메일을 입력해주세요.',
+  message: () => messageInput.value.trim() === '' ? '메시지를 입력해주세요.' : ''
 };
 
-contactForm.addEventListener('input', (event) => {
-  const errorElement = document.querySelector('#' + event.target.id + '-error');
+const validateField = (fieldId) => {
+  const errorElement = document.querySelector(`#${fieldId}-error`);
+  const message = fieldValidators[fieldId]?.() || '';
   if (errorElement) {
-    errorElement.textContent = '';
+    setError(errorElement, message);
+  }
+  return message === '';
+};
+
+const validateForm = () => ['name', 'email', 'message'].every(validateField);
+
+contactForm.addEventListener('input', (event) => {
+  if (fieldValidators[event.target.id]) {
+    validateField(event.target.id);
   }
   formSuccess.textContent = '';
   formSuccess.classList.remove('form-status-error');
@@ -211,15 +211,15 @@ const renderLanguageFilters = (repos) => {
   const languages = [...new Set(repos.map((repo) => repo.language).filter(Boolean))].sort();
   projectFilters.innerHTML = ['all', ...languages].map((language) => {
     const label = language === 'all' ? '전체' : language;
-    const isActive = language === selectedLanguage;
+    const isActive = language === STATE.selectedLanguage;
     return `<button class="filter-button${isActive ? ' is-active' : ''}" type="button" data-language="${escapeHTML(language)}" aria-pressed="${isActive}">${escapeHTML(label)}</button>`;
   }).join('');
 };
 
 const renderProjects = () => {
-  const filteredRepositories = selectedLanguage === 'all'
-    ? allRepositories
-    : allRepositories.filter((repository) => repository.language === selectedLanguage);
+  const filteredRepositories = STATE.selectedLanguage === 'all'
+    ? STATE.repositories
+    : STATE.repositories.filter((repository) => repository.language === STATE.selectedLanguage);
 
   if (filteredRepositories.length === 0) {
     projectList.innerHTML = '<p class="project-empty">선택한 언어의 프로젝트가 없습니다.</p>';
@@ -244,7 +244,7 @@ projectFilters.addEventListener('click', (event) => {
     return;
   }
 
-  selectedLanguage = button.dataset.language;
+  STATE.selectedLanguage = button.dataset.language;
   projectFilters.querySelectorAll('[data-language]').forEach((filterButton) => {
     const isActive = filterButton === button;
     filterButton.classList.toggle('is-active', isActive);
@@ -264,18 +264,20 @@ const loadProjects = async () => {
       throw new Error('GitHub API 오류: ' + response.status);
     }
 
-    allRepositories = await response.json();
-    if (allRepositories.length === 0) {
+    STATE.repositories = await response.json();
+    if (STATE.repositories.length === 0) {
       projectStatus.textContent = '표시할 프로젝트가 없습니다.';
       renderLanguageFilters([]);
       return;
     }
 
     projectStatus.textContent = '';
-    renderLanguageFilters(allRepositories);
+    renderLanguageFilters(STATE.repositories);
     renderProjects();
   } catch (error) {
-    projectStatus.textContent = '프로젝트를 불러올 수 없습니다.';
+    projectStatus.textContent = error.message.startsWith('GitHub API 오류')
+      ? `프로젝트를 불러올 수 없습니다. ${error.message}`
+      : '프로젝트를 불러올 수 없습니다. 네트워크 상태를 확인하고 다시 시도해주세요.';
     retryButton.hidden = false;
     console.error(error);
   }
