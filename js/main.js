@@ -80,6 +80,8 @@ const typingPhrases = ['작동하는 웹', '배움의 기록', '작은 실험'];
 let phraseIndex = 0;
 let characterIndex = 0;
 let isDeleting = false;
+const typingDuration = 60_000;
+const typingStartedAt = performance.now();
 
 const typeHeroPhrase = () => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -88,17 +90,22 @@ const typeHeroPhrase = () => {
   }
 
   const phrase = typingPhrases[phraseIndex];
+  if (performance.now() - typingStartedAt >= typingDuration) {
+    typingText.textContent = phrase;
+    return;
+  }
+
   characterIndex += isDeleting ? -1 : 1;
   typingText.textContent = phrase.slice(0, characterIndex);
 
-  let delay = isDeleting ? 65 : 115;
+  let delay = isDeleting ? 160 : 220;
   if (!isDeleting && characterIndex === phrase.length) {
-    delay = 1300;
+    delay = 4000;
     isDeleting = true;
   } else if (isDeleting && characterIndex === 0) {
     isDeleting = false;
     phraseIndex = (phraseIndex + 1) % typingPhrases.length;
-    delay = 300;
+    delay = 900;
   }
   window.setTimeout(typeHeroPhrase, delay);
 };
