@@ -21,6 +21,15 @@ const projectStatus = document.querySelector('#project-status');
 const projectFilters = document.querySelector('#project-filters');
 const retryButton = document.querySelector('#retry-button');
 const githubUsername = 'ttoli54';
+const languageLabels = {
+  portfolio: 'HTML · CSS · JavaScript',
+  'python-quiz-game': 'Python',
+  'dev-workspace': 'Markdown',
+  'my-diary': 'Text',
+  'my-files': 'Text',
+  docker: 'Docker',
+  first: 'PowerShell'
+};
 
 const STATE = {
   theme: 'light',
@@ -231,7 +240,7 @@ const renderProjects = () => {
     .map(({ name, description, language, stargazers_count: stars, html_url: url }) => projectCard({
       name,
       description: description || '프로젝트 설명이 아직 작성되지 않았습니다.',
-      language: language || '정보 없음',
+      language: languageLabels[name] || language || '문서/기타',
       stars,
       url
     }))
