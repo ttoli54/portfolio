@@ -46,6 +46,8 @@ portfolio/
 ├── images/
 │   └── profile-photo-final.png
 ├── screenshots/
+│   ├── desktop-current.png
+│   ├── mobile-current.png
 │   ├── desktop-dark.png
 │   └── mobile-dark.png
 └── README.md
@@ -98,6 +100,16 @@ HTML에는 동작을 직접 쓰지 않고 addEventListener로 JavaScript에서 �
 - [x] GitHub Pages 배포 확인
 
 ## 스크린샷
+
+### 현재 데스크톱 화면
+
+![현재 데스크톱 화면](screenshots/desktop-current.png)
+
+### 현재 모바일 화면
+
+![현재 모바일 화면](screenshots/mobile-current.png)
+
+기존 참고 스크린샷도 보존했습니다.
 
 ### 데스크톱 · 다크 모드
 
