@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+  <title id="title">카페에서 배우는 김은주의 학습용 아바타</title>
+  <desc id="desc">긴 갈색 웨이브 머리와 부드러운 미소를 가진 순정만화풍 캐릭터</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8eee7"/><stop offset="1" stop-color="#eadbd8"/></linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3d2928"/><stop offset=".55" stop-color="#70453d"/><stop offset="1" stop-color="#a16c5c"/></linearGradient>
+    <linearGradient id="sweater" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#edc2bc"/><stop offset="1" stop-color="#bf7b89"/></linearGradient>
+  </defs>
+
+  <rect width="640" height="640" rx="54" fill="url(#background)"/>
+  <rect x="58" y="58" width="524" height="355" rx="30" fill="#fffaf5" opacity=".9"/>
+  <path d="M89 132h462M89 258h462M202 77v318M421 77v318" fill="none" stroke="#ead6d0" stroke-width="7" opacity=".5"/>
+
+  <!-- simple cafe greenery -->
+  <path d="M106 327c-18-67-13-121 12-166" fill="none" stroke="#6e986b" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="91" cy="212" rx="27" ry="12" fill="#83aa78" transform="rotate(-28 91 212)"/>
+  <ellipse cx="126" cy="253" rx="27" ry="12" fill="#9bbc83" transform="rotate(28 126 253)"/>
+  <ellipse cx="91" cy="291" rx="28" ry="12" fill="#72a069" transform="rotate(-25 91 291)"/>
+  <path d="M528 466c-12-56-8-105 19-147" fill="none" stroke="#679267" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="513" cy="361" rx="29" ry="13" fill="#92b77b" transform="rotate(-29 513 361)"/>
+  <ellipse cx="555" cy="329" rx="29" ry="13" fill="#78a66d" transform="rotate(27 555 329)"/>
+  <ellipse cx="519" cy="416" rx="29" ry="13" fill="#a5c486" transform="rotate(27 519 416)"/>
+
+  <!-- one clean silhouette for the long wavy hair -->
+  <path d="M320 61c-125 0-194 91-184 218 7 91 39 174 108 238 24 22 46 32 63 33-24-60-22-112 2-158-61-42-91-105-87-175 5-87 43-137 98-137s94 50 99 137c4 70-26 133-87 175 24 46 26 98 2 158 17-1 39-11 63-33 69-64 101-147 108-238C514 152 445 61 320 61Z" fill="url(#hair)"/>
+  <path d="M194 238c-2-105 49-177 126-177s128 72 126 177c-31-39-73-61-126-61s-95 22-126 61Z" fill="#422b2a"/>
+
+  <!-- oval face, parted fringe, and soft expression -->
+  <path d="M195 231c0-92 50-151 125-151s125 59 125 151c0 113-50 187-125 187s-125-74-125-187Z" fill="#f3c2a5"/>
+  <path d="M195 231c0-92 50-151 125-151s125 59 125 151c-31-37-72-59-125-59s-94 22-125 59Z" fill="#4a302e"/>
+  <path d="M197 217c-22 42-25 86-13 132M443 217c22 42 25 86 13 132" fill="none" stroke="#885448" stroke-width="12" stroke-linecap="round"/>
+  <path d="M203 207c-17 77-1 138 44 177M437 207c17 77 1 138-44 177" fill="none" stroke="#a66c5d" stroke-width="10" opacity=".62" stroke-linecap="round"/>
+
+  <path d="M224 273c17-16 40-17 58-2-17 19-41 20-58 2Z" fill="#fffaf7"/>
+  <path d="M358 271c18-15 41-14 58 2-17 18-41 17-58-2Z" fill="#fffaf7"/>
+  <path d="M224 273c17-16 40-17 58-2M358 271c18-15 41-14 58 2" fill="none" stroke="#5a3732" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="256" cy="272" rx="10" ry="15" fill="#3c2726"/><ellipse cx="384" cy="271" rx="10" ry="15" fill="#3c2726"/>
+  <circle cx="259" cy="268" r="4" fill="#fff"/><circle cx="387" cy="267" r="4" fill="#fff"/>
+  <path d="M222 249c17-10 36-11 53-4M365 245c17-7 36-6 53 4" fill="none" stroke="#5d3732" stroke-width="8" stroke-linecap="round"/>
+  <path d="M320 279c-7 24-7 34 7 40" fill="none" stroke="#c27d68" stroke-width="7" stroke-linecap="round"/>
+  <path d="M287 350c20 14 45 14 66 0" fill="none" stroke="#a7525d" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- sweater and small cafe table -->
+  <path d="M205 548c18-106 62-161 115-161s97 55 115 161Z" fill="url(#sweater)"/>
+  <path d="M252 418c20 24 42 35 68 35s48-11 68-35" fill="none" stroke="#f9ded8" stroke-width="12"/>
+  <path d="M280 449v92M360 449v92" stroke="#9e5d6e" stroke-width="7" opacity=".5" stroke-linecap="round"/>
+  <path d="M125 552h390v45H125Z" fill="#84666a" opacity=".75"/>
+  <path d="M431 499h83v37h-83Z" fill="#f5f0e8"/><path d="M443 536h59" stroke="#c99579" stroke-width="8"/>
+</svg>

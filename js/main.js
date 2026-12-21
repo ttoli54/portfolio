@@ -4,8 +4,10 @@ const navLinks = document.querySelectorAll('#nav-menu a');
 const themeButton = document.querySelector('.theme-toggle');
 const header = document.querySelector('header');
 const topButton = document.querySelector('#top-button');
+const typingText = document.querySelector('#typing-text');
 
 const contactForm = document.querySelector('#contact-form');
+const submitButton = document.querySelector('#submit-button');
 const nameInput = document.querySelector('#name');
 const emailInput = document.querySelector('#email');
 const messageInput = document.querySelector('#message');
@@ -16,8 +18,11 @@ const formSuccess = document.querySelector('#form-success');
 
 const projectList = document.querySelector('#project-list');
 const projectStatus = document.querySelector('#project-status');
+const projectFilters = document.querySelector('#project-filters');
 const retryButton = document.querySelector('#retry-button');
 const githubUsername = 'ttoli54';
+let allRepositories = [];
+let selectedLanguage = 'all';
 
 const closeMobileMenu = () => {
   navMenu.classList.remove('active');
@@ -41,14 +46,16 @@ navLinks.forEach((link) => {
 const applyTheme = (theme) => {
   if (theme === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
-    themeButton.textContent = '라이트 모드';
   } else {
     document.documentElement.removeAttribute('data-theme');
-    themeButton.textContent = '다크 모드';
   }
+  themeButton.textContent = theme === 'dark' ? '라이트 모드' : '다크 모드';
+  themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
 };
 
-applyTheme(localStorage.getItem('theme') || 'light');
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+const savedTheme = localStorage.getItem('theme');
+applyTheme(savedTheme || (systemTheme.matches ? 'dark' : 'light'));
 
 themeButton.addEventListener('click', () => {
   const currentTheme = document.documentElement.getAttribute('data-theme');
@@ -56,6 +63,47 @@ themeButton.addEventListener('click', () => {
   localStorage.setItem('theme', nextTheme);
   applyTheme(nextTheme);
 });
+
+const handleSystemThemeChange = (event) => {
+  if (!localStorage.getItem('theme')) {
+    applyTheme(event.matches ? 'dark' : 'light');
+  }
+};
+
+if (typeof systemTheme.addEventListener === 'function') {
+  systemTheme.addEventListener('change', handleSystemThemeChange);
+} else {
+  systemTheme.addListener(handleSystemThemeChange);
+}
+
+const typingPhrases = ['작동하는 웹', '배움의 기록', '작은 실험'];
+let phraseIndex = 0;
+let characterIndex = 0;
+let isDeleting = false;
+
+const typeHeroPhrase = () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    typingText.textContent = typingPhrases[0];
+    return;
+  }
+
+  const phrase = typingPhrases[phraseIndex];
+  characterIndex += isDeleting ? -1 : 1;
+  typingText.textContent = phrase.slice(0, characterIndex);
+
+  let delay = isDeleting ? 65 : 115;
+  if (!isDeleting && characterIndex === phrase.length) {
+    delay = 1300;
+    isDeleting = true;
+  } else if (isDeleting && characterIndex === 0) {
+    isDeleting = false;
+    phraseIndex = (phraseIndex + 1) % typingPhrases.length;
+    delay = 300;
+  }
+  window.setTimeout(typeHeroPhrase, delay);
+};
+
+typeHeroPhrase();
 
 const setError = (element, message) => {
   element.textContent = message;
@@ -90,30 +138,88 @@ contactForm.addEventListener('input', (event) => {
     errorElement.textContent = '';
   }
   formSuccess.textContent = '';
+  formSuccess.classList.remove('form-status-error');
 });
 
-contactForm.addEventListener('submit', (event) => {
+contactForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   formSuccess.textContent = '';
+  formSuccess.classList.remove('form-status-error');
   if (!validateForm()) {
     return;
   }
-  formSuccess.textContent = '메시지가 정상적으로 확인되었습니다.';
-  contactForm.reset();
+
+  const endpoint = contactForm.dataset.formEndpoint?.trim();
+  if (!endpoint) {
+    formSuccess.classList.add('form-status-error');
+    formSuccess.textContent = '실제 전송을 위해 contact-form의 data-form-endpoint에 Formspree 주소를 연결해주세요.';
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = '전송 중...';
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      body: new FormData(contactForm),
+      headers: { Accept: 'application/json' }
+    });
+
+    if (!response.ok) {
+      throw new Error('Formspree 전송 오류: ' + response.status);
+    }
+
+    formSuccess.textContent = '메시지가 성공적으로 전송되었습니다. 감사합니다.';
+    contactForm.reset();
+  } catch (error) {
+    formSuccess.classList.add('form-status-error');
+    formSuccess.textContent = '전송에 실패했습니다. 잠시 후 다시 시도해주세요.';
+    console.error(error);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.innerHTML = '메시지 보내기 <span aria-hidden="true">→</span>';
+  }
 });
+
+const escapeHTML = (value) => String(value).replace(/[&<>'"]/g, (character) => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  "'": '&#39;',
+  '"': '&quot;'
+}[character]));
 
 const projectCard = ({ name, description, language, stars, url }) => `
   <article>
-    <h3>${name}</h3>
-    <p>${description}</p>
-    <p>사용 언어: ${language}</p>
+    <h3>${escapeHTML(name)}</h3>
+    <p>${escapeHTML(description)}</p>
+    <p>사용 언어: ${escapeHTML(language)}</p>
     <p>⭐ ${stars}</p>
-    <a href="${url}" target="_blank" rel="noreferrer">GitHub에서 보기</a>
+    <a href="${escapeHTML(url)}" target="_blank" rel="noreferrer">GitHub에서 보기</a>
   </article>
 `;
 
-const renderProjects = (repos) => {
-  projectList.innerHTML = repos
+const renderLanguageFilters = (repos) => {
+  const languages = [...new Set(repos.map((repo) => repo.language).filter(Boolean))].sort();
+  projectFilters.innerHTML = ['all', ...languages].map((language) => {
+    const label = language === 'all' ? '전체' : language;
+    const isActive = language === selectedLanguage;
+    return `<button class="filter-button${isActive ? ' is-active' : ''}" type="button" data-language="${escapeHTML(language)}" aria-pressed="${isActive}">${escapeHTML(label)}</button>`;
+  }).join('');
+};
+
+const renderProjects = () => {
+  const filteredRepositories = selectedLanguage === 'all'
+    ? allRepositories
+    : allRepositories.filter((repository) => repository.language === selectedLanguage);
+
+  if (filteredRepositories.length === 0) {
+    projectList.innerHTML = '<p class="project-empty">선택한 언어의 프로젝트가 없습니다.</p>';
+    return;
+  }
+
+  projectList.innerHTML = filteredRepositories
     .slice(0, 6)
     .map(({ name, description, language, stargazers_count: stars, html_url: url }) => projectCard({
       name,
@@ -124,6 +230,21 @@ const renderProjects = (repos) => {
     }))
     .join('');
 };
+
+projectFilters.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-language]');
+  if (!button) {
+    return;
+  }
+
+  selectedLanguage = button.dataset.language;
+  projectFilters.querySelectorAll('[data-language]').forEach((filterButton) => {
+    const isActive = filterButton === button;
+    filterButton.classList.toggle('is-active', isActive);
+    filterButton.setAttribute('aria-pressed', String(isActive));
+  });
+  renderProjects();
+});
 
 const loadProjects = async () => {
   projectStatus.textContent = '프로젝트를 불러오는 중...';
@@ -136,14 +257,16 @@ const loadProjects = async () => {
       throw new Error('GitHub API 오류: ' + response.status);
     }
 
-    const repos = await response.json();
-    if (repos.length === 0) {
+    allRepositories = await response.json();
+    if (allRepositories.length === 0) {
       projectStatus.textContent = '표시할 프로젝트가 없습니다.';
+      renderLanguageFilters([]);
       return;
     }
 
     projectStatus.textContent = '';
-    renderProjects(repos);
+    renderLanguageFilters(allRepositories);
+    renderProjects();
   } catch (error) {
     projectStatus.textContent = '프로젝트를 불러올 수 없습니다.';
     retryButton.hidden = false;
