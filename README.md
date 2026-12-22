@@ -42,7 +42,8 @@ portfolio/
 ├── css/
 │   └── style.css
 ├── js/
-│   └── main.js
+│   ├── main.js
+│   └── main.test.cjs
 ├── images/
 │   └── profile-photo-final.png
 ├── screenshots/
@@ -55,28 +56,71 @@ portfolio/
 
 파일별 책임은 `index.html`이 콘텐츠 구조, `css/style.css`가 시각 스타일과 반응형 레이아웃, `js/main.js`가 이벤트·상태·API·DOM 업데이트를 담당하도록 나누었습니다.
 
+| 파일 | 책임 | 예시 |
+| --- | --- | --- |
+| `index.html` | 의미 있는 콘텐츠·접근성 구조 | `nav`, `main`, 문의 폼과 `aria-describedby` |
+| `css/style.css` | 테마, 반응형 배치, 시각 피드백 | Grid 열 수, `[aria-invalid="true"]` |
+| `js/main.js` | 이벤트, 상태, API, 검증·렌더링 | `loadProjects()`, `validateField()`, `applyTheme()` |
+| `js/main.test.cjs` | 네트워크 없는 자동 회귀 검사 | Node 내장 테스트 러너, 가상 DOM/API |
+| `images/` | 화면에서 참조하는 이미지 | 프로필 아바타 |
+| `screenshots/` | 이전 구현의 참고 화면 | 데스크톱·모바일·다크 모드 |
+
 ## 구현 설명
 
 ### HTML
 
-header, nav, main, section, article, footer를 사용해 콘텐츠의 의미와 구조를 분리했습니다. `header`는 사이트 상단과 메뉴, `nav`는 이동 링크, `main`은 핵심 콘텐츠, `section`은 Hero·About·Skills 같은 주제별 영역, `article`은 기술·프로젝트처럼 독립적으로 읽을 수 있는 카드, `footer`는 저작권과 링크를 담당합니다. 각 태그는 시각적 모양보다 콘텐츠의 역할과 접근성을 기준으로 선택했으며, 폼의 모든 입력 요소는 label의 for와 입력 요소의 id를 연결했습니다.
+header, nav, main, section, article, footer를 사용해 콘텐츠의 의미와 구조를 분리했습니다. 각 태그는 시각적 모양보다 콘텐츠의 역할과 접근성을 기준으로 선택했으며, 문의 입력란은 `label`의 `for`와 입력 요소의 `id`를 연결합니다.
+
+| 태그 | 역할 및 실제 예시 |
+| --- | --- |
+| `header` | 상단 로고와 메뉴, 테마 버튼 |
+| `nav` | 소개·기술·프로젝트·문의 영역으로 이동하는 링크 |
+| `main` | 본문 전체를 감싸는 주요 콘텐츠 |
+| `section` | About처럼 하나의 제목 아래 묶는 주제별 영역 |
+| `article` | 제목·설명·언어·GitHub 링크를 가진 프로젝트 카드: 카드 하나만 떼어도 읽을 수 있으므로 선택 |
+| `footer` | 사이트 하단의 저작권과 링크 |
 
 ### CSS
 
-:root의 CSS 변수를 색상·타이포·간격 그룹으로 나누어 관리하고, [data-theme="dark"]에서 색상 변수만 재정의했습니다. 네비게이션은 한 방향 정렬이 적합해 Flexbox를 사용했고, 프로젝트 카드는 행과 열을 함께 반응형으로 배치해야 해 repeat(auto-fit, minmax(...)) Grid를 사용했습니다. 모바일을 기본으로 작성한 뒤 768px에서 소개·기술·문의 영역을 2열로 확장하고, 1024px에서 Hero와 기술 카드를 데스크톱 구조로 확장했습니다. 작은 화면에서 먼저 필요한 CSS만 적용하므로 초기 렌더링 부담을 줄이고, 큰 화면에서는 필요한 레이아웃만 점진적으로 추가할 수 있습니다.
+:root의 CSS 변수를 색상·타이포·간격 그룹으로 나누어 관리하고, [data-theme="dark"]에서 색상 변수와 그림자를 재정의했습니다. 모바일을 기본으로 작성하고 화면 크기에 따라 필요한 레이아웃을 점진적으로 확장합니다. 좁은 화면에서 복잡한 다열 배치를 피하고 불필요한 레이아웃 재정의를 줄이는 설계지만, CSS 다운로드 용량 자체가 줄어드는 것은 아닙니다.
+
+| 변수 그룹 | 재사용 사례 |
+| --- | --- |
+| 색상·상태 | `--main-color`: 버튼·카드 제목·강조 텍스트, `--card-color`: 카드·입력란, `--error-color`: 오류 문구·테두리 |
+| 타이포 | `--font-body`: 본문과 상속받는 폼 컨트롤 |
+| 간격 | `--space-sm`: 메뉴 간격, `--space-md`: 좁은 화면 여백, `--space-lg`: 태블릿 여백 |
+| 그림자 | `--shadow`: 카드·프로필 이미지·스크롤된 헤더 |
+
+#### 화면 구간별 반응형 배치
+
+| 화면 너비 | 메뉴 | Hero | Skills / Projects | 소개·문의 | 섹션 세로 여백 |
+| --- | --- | --- | --- | --- | --- |
+| 320~479px | 햄버거 | 1열 | 1열 / 1열 | 1열 | 64px |
+| 480~767px | 햄버거 | 1열 | 2열 / 2열 | 1열 | 76px |
+| 768~899px | 햄버거 | 1열 | 2열 / 2열 | 2열 | 80px |
+| 900~1023px | 가로 메뉴 | 2열 | 2열 / 2열 | 2열 | 80px |
+| 1024px 이상 | 가로 메뉴 | 2열 | 4열 / 자동 열 | 2열 | 96px |
+
+예를 들어 800px 태블릿은 메뉴가 줄바꿈되어 잘리는 대신 햄버거 메뉴를 사용하고, 960px에서는 Hero 텍스트와 패널을 나란히 배치합니다. 프로젝트 카드는 태블릿까지 2열을 유지하고 데스크톱에서는 `repeat(auto-fit, minmax(220px, 1fr))`로 공간에 맞춰 배치합니다. `minmax(0, 1fr)`와 `overflow-wrap`을 적용해 긴 저장소 이름도 열을 밀어내지 않도록 합니다.
+
+#### Flexbox와 Grid 선택 기준
+
+- Flexbox: 메뉴 링크, 버튼, 기술 태그처럼 한 방향으로 정렬하는 요소. 좁은 화면에서는 `flex-wrap`으로 다음 줄로 이동합니다.
+- Grid: Skills와 Projects처럼 행과 열이 있는 카드 집합. 태블릿에서 카드 2열, 큰 화면에서 4열 또는 자동 열을 구성합니다. About과 Contact는 이미지/텍스트 또는 설명/폼의 비율을 관리할 때 Grid를 사용합니다.
 
 ### JavaScript
 
 HTML에는 동작을 직접 쓰지 않고 addEventListener로 JavaScript에서 이벤트를 관리했습니다. 메뉴·테마·제출 버튼처럼 요소가 고정된 기능은 해당 요소에 직접 연결하고, 언어 필터처럼 버튼이 동적으로 늘어나는 영역은 부모인 `projectFilters`에서 클릭을 한 번만 받는 이벤트 위임을 사용했습니다. 공통 부모에서 `event.target.closest('[data-language]')`를 확인하므로 버튼마다 리스너를 반복해서 만들 필요가 없습니다.
 
-화면 상태는 `STATE` 객체의 `theme`, `repositories`, `selectedLanguage`, `typing`으로 중앙화했습니다. 사용자 이벤트가 `STATE`를 변경하면 `applyTheme`, `renderProjects`, `renderLanguageFilters`가 관련 DOM을 다시 그립니다. 이 구조로 현재 선택 언어와 API 데이터가 어디에 저장되고 언제 화면에 반영되는지 추적할 수 있습니다. querySelector, classList.toggle, textContent, innerHTML, map, filter, 구조분해 할당을 사용했습니다.
+화면 상태는 `STATE` 객체의 `theme`, `repositories`, `selectedLanguage`, `projectStatus`, `typing`으로 중앙화했습니다. 사용자 이벤트가 `STATE`를 변경하면 `applyTheme`, `renderProjects`, `renderLanguageFilters`가 관련 DOM을 다시 그립니다. 전체 문서를 다시 그리지 않고 관련 요소만 갱신합니다. 예를 들어 API 재시도 후 새 언어 버튼을 `innerHTML`로 생성해도 부모의 이벤트 리스너가 유지되므로 언어 카드가 계속 정상 동작합니다.
 
-| 상태 필드 | 바뀌는 화면 | 담당 렌더 함수 |
+| 상태 필드 | 변경 트리거 | 영향을 받는 화면·렌더 |
 | --- | --- | --- |
-| `theme` | 전체 색상과 테마 버튼 문구 | `applyTheme()` |
-| `repositories` | 프로젝트 카드와 언어 필터 | `renderProjects()`, `renderLanguageFilters()` |
-| `selectedLanguage` | 선택 언어에 맞는 카드 목록 | `renderProjects()` |
-| `typing` | Hero의 타이핑 문구 | `typeHeroPhrase()` |
+| `theme` | 초기 테마 결정·버튼·수동 선택이 없을 때 시스템 변경 | `applyTheme()` → 문서 테마 속성·버튼 |
+| `repositories` | API 로딩 시작·성공·오류 | `renderLanguageFilters()`, `renderProjects()` → 필터·카드 |
+| `selectedLanguage` | 언어 버튼 클릭·새 요청 시작 | 버튼 `aria-pressed`, `renderProjects()` → 카드 |
+| `projectStatus` | API 요청 시작·성공·빈 응답·실패 | 상태 문구·카드·재시도 버튼, 로딩 중 중복 요청 방지 |
+| `typing` | 타이핑 타이머 | `typeHeroPhrase()` → Hero 문구만 갱신 |
 
 ### 상태 흐름 예시
 
@@ -90,6 +134,49 @@ HTML에는 동작을 직접 쓰지 않고 addEventListener로 JavaScript에서 �
 
 다크 모드는 저장된 테마를 먼저 확인하고, 저장값이 없을 때만 시스템 설정을 사용합니다. 스크롤 애니메이션은 `.reveal` 클래스를 가진 Hero·About·Skills·성장 과정·Projects·Contact 섹션에 적용되며, 화면에 20% 이상 들어오면 한 번만 나타납니다. GitHub API 오류는 403(요청 한도), 404(사용자 주소), 500(서버 문제), 기타 HTTP 오류, 네트워크 오류로 나누어 안내합니다. 폼은 입력 중뿐 아니라 필드에서 벗어나는 `blur` 시점에도 해당 필드를 검증합니다.
 
+#### 인터랙션별 트리거와 결과
+
+| 기능 | 트리거 | 화면 변화 |
+| --- | --- | --- |
+| 햄버거 메뉴 | 메뉴 클릭 | `active`와 `aria-expanded` 토글; 메뉴 링크 선택 시 닫힘 |
+| 앵커 스크롤 | 메뉴 링크 클릭 | 대상 섹션으로 부드럽게 이동; 상단 헤더 여백 적용 |
+| 헤더 변화 | 스크롤 60px 이상 | `scrolled`, 그림자·테두리 표시 |
+| 상단 이동 버튼 | 스크롤 300px 이상 / 클릭 | 버튼 표시 / 페이지 맨 위로 이동 |
+| 섹션 등장 | IntersectionObserver 20% 교차 | `visible` 추가 후 감시 해제, 한 번만 등장 |
+| 모션 감소 설정 | `prefers-reduced-motion: reduce` | 즉시 이동, 섹션·타이핑 애니메이션 생략 |
+
+테마 우선순위: 유효한 수동 저장값(`light` 또는 `dark`) → 시스템 모드 → 시스템이 라이트인 경우 라이트. 잘못된 저장값은 무시하며, 저장소 접근 실패 시 현재 페이지에서는 수동 선택이 유지되지만 새로고침 지속은 보장되지 않습니다. 코드의 `readSavedTheme()` 주변에서도 같은 기준을 명시합니다.
+
+#### GitHub API 비동기 상태별 표시
+
+`loadProjects()` → 상태 `loading` 및 기존 카드·필터 초기화 → `await fetch()` → `response.ok` 확인 → `await response.json()` → 응답 배열 확인 → 성공 또는 빈 목록. 예외는 `catch`에서 오류 안내와 재시도로 연결됩니다.
+
+| 상황 | 메시지·화면 | 다음 동작 |
+| --- | --- | --- |
+| 요청 중 | 프로젝트를 불러오는 중... | 이전 카드·필터 제거, 재시도 숨김 |
+| 정상 데이터 | 상태 문구 제거, 전체 필터와 최대 6개 카드 | 언어 버튼 클릭 가능 |
+| 빈 배열 `[]` | 표시할 프로젝트가 없습니다. | 카드·필터 없음 |
+| 403 | GitHub API 요청 한도에 도달했습니다. 잠시 후 다시 시도해주세요. | 재시도 표시 |
+| 404 / 500 | 주소 확인 / 서버 일시 문제 안내 | 재시도 표시 |
+| 그 외 HTTP 오류 | GitHub API 오류(상태코드) 안내 | 재시도 표시 |
+| 네트워크·응답 형식 오류 | 프로젝트를 불러올 수 없습니다. 네트워크 상태를 확인하고 다시 시도해주세요. | 재시도 표시 |
+
+재시도 → 전체 언어 선택으로 초기화 → 로딩 → 새 데이터/오류 표시. 요청 중 재호출은 무시하므로 이전 응답과 중복 요청이 화면을 덮는 위험을 줄입니다.
+
+언어별 카드 변환 단계: GitHub 응답 배열 → `map()`과 `filter(Boolean)`으로 언어 추출 → `Set` 중복 제거 → 필터 버튼 생성 → 선택 언어로 `filter()` → 0개이면 빈 결과 안내 → 최대 6개 `slice()` → `map(projectCard)` → `join('')` → 카드 영역에 렌더. API 자체의 빈 응답과 선택 조건의 빈 결과는 별도로 안내합니다.
+
+#### 문의 폼: 입력 검증 및 전송 흐름
+
+| 입력란 | 검증 기준 | 오류 예시 |
+| --- | --- | --- |
+| 이름 | 공백 제거 후 필수값 | 이름을 입력해주세요. |
+| 이메일 | 필수값, 기본 이메일 형식(예: `name@example.com`) | 이메일을 입력해주세요. / 올바른 이메일을 입력해주세요. |
+| 메시지 | 공백 제거 후 필수값 | 메시지를 입력해주세요. |
+
+입력(`input`)·포커스 이탈(`blur`) → 해당 필드만 검증 → 오류 문구 및 오류색 테두리, `aria-invalid="true"` 표시 → 올바른 값으로 수정하면 문구·테두리 해제. `aria-describedby`로 입력란과 오류 설명을 연결합니다.
+
+제출 → `map(validateField).every(Boolean)`으로 3개 입력란 모두 검증 → 실패 시 첫 오류 입력란에 포커스, 전송 없음 → 유효 시 `fetch` POST 및 전송 버튼 비활성화 → 정상 HTTP 응답이면 성공 메시지·폼 초기화 → 실패 시 오류와 기존 입력 유지 → `finally`에서 버튼 활성화. 검증은 입력 형식만 확인하며 실제 이메일 주소 존재를 보증하지 않습니다.
+
 ## 선택 과제 구현 메모
 
 - 언어별 필터: GitHub API 응답의 `language` 값을 모아 버튼을 만들고, 선택한 언어와 일치하는 저장소만 `filter()`로 고릅니다. 이후 `map()`이 각 저장소 객체를 카드 HTML로 변환하고 `projectCard()`가 카드 구조를 생성합니다.
@@ -97,7 +184,21 @@ HTML에는 동작을 직접 쓰지 않고 addEventListener로 JavaScript에서 �
 - 시스템 다크 모드: 저장된 수동 테마가 없으면 `matchMedia('(prefers-color-scheme: dark)')`를 사용합니다. 사용자가 버튼으로 테마를 선택하면 LocalStorage 값이 시스템 설정보다 우선합니다. 즉, `저장값 확인 → 시스템 설정 확인 → 테마 적용` 순서입니다.
 - 실제 폼 전송: `contact-form`의 `data-form-endpoint`에 Formspree에서 발급한 주소를 연결하고, `fetch()`와 `FormData`로 문의 내용을 전송합니다.
 
-## 테스트 체크리스트
+## 보완 후 자동 검증
+
+프로젝트 폴더에서 Node.js 18 이상으로 `node --check js/main.js`와 `node --test js/main.test.cjs`를 실행할 수 있습니다. 별도 라이브러리 설치가 필요 없습니다. 2026-12-23 검증 결과, JavaScript 문법 검사와 아래 5개 테스트 묶음(성공 5, 실패 0)을 통과했습니다.
+
+| 테스트 | 결과 |
+| --- | --- |
+| 테마 저장·시스템 우선순위·저장 차단 | PASS |
+| 빈 폼 3개 오류 표시・이메일 수정・POST 차단 | PASS |
+| 문의 가상 전송 성공·실패·값 초기화/유지 | PASS |
+| API 로딩·성공·필터·빈 배열·403/404/500·네트워크/형식 오류·재시도 | PASS |
+| 메뉴 토글·스크롤 60/300px 기준 | PASS |
+
+이 검사는 DOM과 외부 API를 모의 실행한 것입니다. 실제 Formspree 문의를 보내지 않으며, 실제 브라우저 렌더링과 외부 서비스 가용성은 별도 확인 대상입니다. 이전 체크리스트와 스크린샷은 기존 구현의 참고 기록으로 보존했습니다.
+
+## 이전 구현 테스트 체크리스트
 
 - [x] 데스크톱 레이아웃 확인
 - [x] 모바일 레이아웃과 메뉴 버튼 확인
@@ -111,13 +212,13 @@ HTML에는 동작을 직접 쓰지 않고 addEventListener로 JavaScript에서 �
 - [x] Formspree endpoint 연결
 - [x] GitHub Pages 배포 확인
 
-## 스크린샷
+## 스크린샷 (이전 구현 참고)
 
-### 현재 데스크톱 화면
+### 데스크톱 화면
 
 ![현재 데스크톱 화면](screenshots/desktop-current.png)
 
-### 현재 모바일 화면
+### 모바일 화면
 
 ![현재 모바일 화면](screenshots/mobile-current.png)
 
