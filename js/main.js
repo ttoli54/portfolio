@@ -11,9 +11,6 @@ const submitButton = document.querySelector('#submit-button');
 const nameInput = document.querySelector('#name');
 const emailInput = document.querySelector('#email');
 const messageInput = document.querySelector('#message');
-const nameError = document.querySelector('#name-error');
-const emailError = document.querySelector('#email-error');
-const messageError = document.querySelector('#message-error');
 const formSuccess = document.querySelector('#form-success');
 
 const projectList = document.querySelector('#project-list');
@@ -35,12 +32,16 @@ const STATE = {
   theme: 'light',
   repositories: [],
   selectedLanguage: 'all',
+  projectStatus: 'idle',
   typing: {
     phraseIndex: 0,
     characterIndex: 0,
     isDeleting: false
   }
 };
+
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const scrollBehavior = () => motionPreference.matches ? 'instant' : 'smooth';
 
 const closeMobileMenu = () => {
   navMenu.classList.remove('active');
@@ -56,8 +57,8 @@ navLinks.forEach((link) => {
   link.addEventListener('click', (event) => {
     event.preventDefault();
     const target = document.querySelector(link.getAttribute('href'));
-    target?.scrollIntoView({ behavior: 'smooth' });
     closeMobileMenu();
+    target?.scrollIntoView({ behavior: scrollBehavior() });
   });
 });
 
@@ -73,18 +74,31 @@ const applyTheme = (theme) => {
 };
 
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-const savedTheme = localStorage.getItem('theme');
-applyTheme(savedTheme || (systemTheme.matches ? 'dark' : 'light'));
+// Priority: a valid manual choice > system preference > light when system is light.
+// If storage is unavailable, keep the manual choice for this page session.
+const readSavedTheme = () => {
+  try {
+    const savedTheme = localStorage.getItem('theme');
+    return ['light', 'dark'].includes(savedTheme) ? savedTheme : null;
+  } catch {
+    return null;
+  }
+};
+let manualTheme = readSavedTheme();
+applyTheme(manualTheme || (systemTheme.matches ? 'dark' : 'light'));
 
 themeButton.addEventListener('click', () => {
-  const currentTheme = document.documentElement.getAttribute('data-theme');
-  const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('theme', nextTheme);
-  applyTheme(nextTheme);
+  manualTheme = STATE.theme === 'dark' ? 'light' : 'dark';
+  try {
+    localStorage.setItem('theme', manualTheme);
+  } catch {
+    // Theme still works without persistent storage.
+  }
+  applyTheme(manualTheme);
 });
 
 const handleSystemThemeChange = (event) => {
-  if (!localStorage.getItem('theme')) {
+  if (!manualTheme) {
     applyTheme(event.matches ? 'dark' : 'light');
   }
 };
@@ -100,7 +114,7 @@ const typingDuration = 60_000;
 const typingStartedAt = performance.now();
 
 const typeHeroPhrase = () => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (motionPreference.matches) {
     typingText.textContent = typingPhrases[0];
     return;
   }
@@ -134,20 +148,27 @@ const setError = (element, message) => {
 
 const fieldValidators = {
   name: () => nameInput.value.trim() === '' ? '이름을 입력해주세요.' : '',
-  email: () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim()) ? '' : '올바른 이메일을 입력해주세요.',
+  email: () => {
+    const value = emailInput.value.trim();
+    if (!value) return '이메일을 입력해주세요.';
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? '' : '올바른 이메일을 입력해주세요.';
+  },
   message: () => messageInput.value.trim() === '' ? '메시지를 입력해주세요.' : ''
 };
 
 const validateField = (fieldId) => {
   const errorElement = document.querySelector(`#${fieldId}-error`);
+  const field = document.getElementById(fieldId);
   const message = fieldValidators[fieldId]?.() || '';
   if (errorElement) {
     setError(errorElement, message);
   }
+  field?.setAttribute('aria-invalid', String(message !== ''));
   return message === '';
 };
 
-const validateForm = () => ['name', 'email', 'message'].every(validateField);
+// Validate all three fields first; every() alone would stop at the first error.
+const validateForm = () => ['name', 'email', 'message'].map(validateField).every(Boolean);
 
 contactForm.addEventListener('input', (event) => {
   if (fieldValidators[event.target.id]) {
@@ -167,9 +188,11 @@ contactForm.querySelectorAll('input, textarea').forEach((field) => {
 
 contactForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (submitButton.disabled) return;
   formSuccess.textContent = '';
   formSuccess.classList.remove('form-status-error');
   if (!validateForm()) {
+    contactForm.querySelector('[aria-invalid="true"]')?.focus();
     return;
   }
 
@@ -196,6 +219,7 @@ contactForm.addEventListener('submit', async (event) => {
 
     formSuccess.textContent = '메시지가 성공적으로 전송되었습니다. 감사합니다.';
     contactForm.reset();
+    [nameInput, emailInput, messageInput].forEach((field) => field.removeAttribute('aria-invalid'));
   } catch (error) {
     formSuccess.classList.add('form-status-error');
     formSuccess.textContent = '전송에 실패했습니다. 잠시 후 다시 시도해주세요.';
@@ -225,6 +249,10 @@ const projectCard = ({ name, description, language, stars, url }) => `
 `;
 
 const renderLanguageFilters = (repos) => {
+  if (!repos.length) {
+    projectFilters.innerHTML = '';
+    return;
+  }
   const languages = [...new Set(repos.map((repo) => repo.language).filter(Boolean))].sort();
   projectFilters.innerHTML = ['all', ...languages].map((language) => {
     const label = language === 'all' ? '전체' : language;
@@ -271,7 +299,7 @@ const getProjectErrorMessage = (error) => {
 
 projectFilters.addEventListener('click', (event) => {
   const button = event.target.closest('[data-language]');
-  if (!button) {
+  if (!button || STATE.projectStatus !== 'success') {
     return;
   }
 
@@ -285,8 +313,13 @@ projectFilters.addEventListener('click', (event) => {
 });
 
 const loadProjects = async () => {
+  if (STATE.projectStatus === 'loading') return;
+  STATE.projectStatus = 'loading';
+  STATE.repositories = [];
+  STATE.selectedLanguage = 'all';
   projectStatus.textContent = '프로젝트를 불러오는 중...';
   projectList.innerHTML = '';
+  renderLanguageFilters([]);
   retryButton.hidden = true;
 
   try {
@@ -295,17 +328,25 @@ const loadProjects = async () => {
       throw new Error('GitHub API 오류: ' + response.status);
     }
 
-    STATE.repositories = await response.json();
+    const repositories = await response.json();
+    if (!Array.isArray(repositories)) throw new Error('GitHub 응답 형식 오류');
+    STATE.repositories = repositories;
     if (STATE.repositories.length === 0) {
+      STATE.projectStatus = 'empty';
       projectStatus.textContent = '표시할 프로젝트가 없습니다.';
       renderLanguageFilters([]);
       return;
     }
 
+    STATE.projectStatus = 'success';
     projectStatus.textContent = '';
     renderLanguageFilters(STATE.repositories);
     renderProjects();
   } catch (error) {
+    STATE.projectStatus = 'error';
+    STATE.repositories = [];
+    projectList.innerHTML = '';
+    renderLanguageFilters([]);
     projectStatus.textContent = getProjectErrorMessage(error);
     retryButton.hidden = false;
     console.error(error);
@@ -315,16 +356,21 @@ const loadProjects = async () => {
 retryButton.addEventListener('click', loadProjects);
 loadProjects();
 
-window.addEventListener('scroll', () => {
+const updateScrollUI = () => {
   header.classList.toggle('scrolled', window.scrollY >= 60);
   topButton.classList.toggle('show', window.scrollY >= 300);
-});
+};
+window.addEventListener('scroll', updateScrollUI, { passive: true });
+updateScrollUI();
 
 topButton.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: scrollBehavior() });
 });
 
 const revealSections = document.querySelectorAll('.reveal');
+if (!('IntersectionObserver' in window) || motionPreference.matches) {
+  revealSections.forEach((section) => section.classList.add('visible'));
+} else {
 const revealObserver = new IntersectionObserver(
   (entries, observer) => {
     entries.forEach((entry) => {
@@ -338,3 +384,4 @@ const revealObserver = new IntersectionObserver(
 );
 
 revealSections.forEach((section) => revealObserver.observe(section));
+}
