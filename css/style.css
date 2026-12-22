@@ -262,7 +262,11 @@ input[aria-invalid="true"]:focus, textarea[aria-invalid="true"]:focus { outline:
 #submit-button:disabled { cursor: wait; opacity: .7; transform: none; }
 
 @media (max-width: 479px) {
-  .hero, .section { padding: 64px var(--space-md); }
+  nav { padding: 12px 14px; gap: 8px; }
+  .logo { font-size: 1rem; }
+  .menu-toggle, .theme-toggle { padding: 8px; font-size: .85rem; }
+  .hero, .section { padding: 64px var(--space-md); scroll-margin-top: 130px; }
+  h1 { word-break: keep-all; overflow-wrap: anywhere; }
   .hero { min-height: auto; padding-top: 80px; padding-bottom: 56px; }
   .hero-layout { gap: 30px; }
   .hero-panel { width: 100%; padding: 22px; }
